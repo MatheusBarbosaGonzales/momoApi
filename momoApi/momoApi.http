@@ -1,0 +1,6 @@
+@momoApi_HostAddress = http://localhost:5115
+
+GET {{momoApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
