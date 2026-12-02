@@ -1,5 +1,10 @@
 bin/
 obj/
-/packages/
-riderModule.iml
-/_ReSharper.Caches/
+out/
+artifacts/
+packages/
+*.nupkg
+*.snupkg
+.idea/
+*.iml
+_ReSharper.Caches/

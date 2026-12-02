@@ -2,5 +2,6 @@
 
 public enum TransactionType
 {
-    
+    PAYMENT,
+    CREDIT
 }

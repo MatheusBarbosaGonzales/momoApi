@@ -4,5 +4,7 @@ public class BankAccountModel
 {
     public long Id { get; set; }
     public decimal Balance { get; set; }
-    public UserModel Account { get; set; }
+    public long OwnerId { get; set; }
+    public UserModel AccountOwner { get; set; }
+    public ICollection<TransactionModel> Transactions { get; set; }
 }
