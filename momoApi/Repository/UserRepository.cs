@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using momoApi.Data;
+using momoApi.Exceptions;
 using momoApi.Model;
 
 namespace momoApi.Repository;
@@ -18,7 +19,7 @@ public class UserRepository : IUserRepository
 
     public UserModel GetById(long id) =>  
         _context.Users.Include(b => b.BankAccount).FirstOrDefault(b => b.Id == id)
-        ?? throw new KeyNotFoundException();
+        ?? throw new UserNotFoundException(id);
 
     public void Add(UserModel user)
     {
