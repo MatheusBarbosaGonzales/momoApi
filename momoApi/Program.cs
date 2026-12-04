@@ -73,4 +73,13 @@ app.UseHttpsRedirection();
 
 app.MapGet("/", () => "Hello World!");
 
+//Executar migration na execução do app
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider
+        .GetRequiredService<DatabaseContext>();
+
+    await context.Database.MigrateAsync();
+}
+
 app.Run();
