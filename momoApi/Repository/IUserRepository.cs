@@ -5,8 +5,8 @@ namespace momoApi.Repository;
 public interface IUserRepository
 {
     IEnumerable<UserModel> GetAll();
-    UserModel GetById(long id);
+    Task<UserModel> GetById(long id);
     void Add (UserModel user);
     void Update(UserModel user);
-    void Delete (UserModel user);
+    Task Delete (long id);
 }
