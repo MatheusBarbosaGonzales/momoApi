@@ -1,12 +1,14 @@
-﻿using momoApi.Model;
+﻿using momoApi.Dto;
+using momoApi.Model;
 
 namespace momoApi.Repository;
 
 public interface IUserRepository
 {
-    IEnumerable<UserModel> GetAll();
+    Task<IEnumerable<UserModel>> GetAll();
     Task<UserModel> GetById(long id);
-    void Add (UserModel user);
-    void Update(UserModel user);
+    Task Add (UserModel user);
+    Task UpdateByAdmin(long id, UserUpdateAdminDto user);
+    Task UpdateByUser(long userSelfId, UserUpdateDto user);
     Task Delete (long id);
 }

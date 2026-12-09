@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using momoApi.Data;
+using momoApi.Dto;
 using momoApi.Exceptions;
 using momoApi.Model;
 
@@ -14,22 +15,35 @@ public class UserRepository : IUserRepository
         _context = context;
     }
     
-    public IEnumerable<UserModel> GetAll() => _context.Users.Include(b => b.BankAccount).ToList();
+    public async Task<IEnumerable<UserModel>> GetAll() => 
+        await _context.Users.Include(b => b.BankAccount).ToListAsync();
     
 
     public async Task<UserModel> GetById(long id) =>  
         await _context.Users.Include(b => b.BankAccount).FirstOrDefaultAsync(b =>  b.Id == id)
         ?? throw new UserNotFoundException(id);
 
-    public void Add(UserModel user)
+    public async Task Add(UserModel user)
     {
         _context.Users.Add(user);
-        _context.SaveChanges();
+        await _context.SaveChangesAsync();
     }
 
-    public void Update(UserModel user)
+    public async Task UpdateByAdmin(long id, UserUpdateAdminDto dto)
     {
+       UserModel userModel = await GetById(id);
        
+       userModel.Name = dto.Name ?? userModel.Name;
+       userModel.Email = dto.Email ?? userModel.Email;
+       userModel.Password = dto.Password ?? userModel.Password;
+       userModel.UserRole = dto.UserRole ?? userModel.UserRole;
+       
+       await _context.SaveChangesAsync();
+    }
+
+    public async Task UpdateByUser(long id, UserUpdateDto user)
+    {
+        
     }
 
     public async Task Delete(long id)
