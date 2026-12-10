@@ -4,9 +4,10 @@ namespace momoApi.Repository;
 
 public interface IBankAccountRepository
 {
-    IEnumerable<BankAccountModel> GetAll();
-    BankAccountModel GetById(long id);
-    void Add (BankAccountModel bankAccount);
-    void Update(BankAccountModel bankAccount);
-    void Delete (long id);
+    Task<IEnumerable<BankAccountModel>> GetAll();
+    Task<BankAccountModel> GetById(long id);
+    Task Add (BankAccountModel bankAccount);
+    Task ChangeAccountOwner(long bankAccountId, long newBankAccountOwnerId);
+    Task UpdateBalance(long id, decimal balance);
+    Task Delete (long id);
 }

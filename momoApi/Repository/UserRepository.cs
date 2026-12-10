@@ -41,15 +41,19 @@ public class UserRepository : IUserRepository
        await _context.SaveChangesAsync();
     }
 
-    public async Task UpdateByUser(long id, UserUpdateDto user)
+    public async Task UpdateByUser(long id, UserUpdateDto dto)
     {
-        
+        UserModel userModel = await GetById(id);
+        userModel.Name = dto.Name ?? userModel.Name;
+        userModel.Email = dto.Email ?? userModel.Email;
+        userModel.Password = dto.Password ?? userModel.Password;
+
+        await _context.SaveChangesAsync();
     }
 
     public async Task Delete(long id)
     {
-         var user = await _context.Users.FirstOrDefaultAsync(b => b.Id == id) ??
-                    throw new UserNotFoundException(id);
+         var user = await GetById(id);
          _context.Users.Remove(user);
          await _context.SaveChangesAsync();
          
