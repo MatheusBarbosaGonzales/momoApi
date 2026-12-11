@@ -1,9 +1,14 @@
 using System.Security.Claims;
 using System.Text;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using momoApi.Data;
+using momoApi.Dto;
+using momoApi.Endpoints;
+using momoApi.Model;
+using momoApi.Repository;
 using momoApi.Service;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,6 +21,47 @@ builder.Services.AddSwaggerGen();
 #region Banco de dados
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<DatabaseContext>(options => options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
+#endregion
+
+#region Repositories
+
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IBankAccountRepository, BankAccountRepository>();
+builder.Services.AddScoped<ITransactionRepository, TransactionRepository>();
+
+#endregion
+
+#region Services
+
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IUserService, UserService>();
+
+#endregion
+
+#region AutoMapper
+
+builder.Services.AddAutoMapper(c =>
+{
+    c.AllowNullCollections = true;
+    c.AllowNullDestinationValues = true;
+
+    c.CreateMap<CreateUserDto, UserModel>();
+    c.CreateMap<UserModel, UserViewDto>();
+
+});
+
+
+#endregion
+
+#region Json Configuration
+
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.Converters.Add(
+        new JsonStringEnumConverter(allowIntegerValues: false));
+});
+
 #endregion
 
 #region JWT Token
@@ -62,6 +108,12 @@ builder.Services.AddAuthorization();
 
 #endregion
 
+#region Validation
+
+builder.Services.AddValidation();
+
+#endregion
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -72,9 +124,6 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.MapGet("/", () => "Hello World!");
-
-//Executar migration na execução do app
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider
@@ -82,5 +131,8 @@ using (var scope = app.Services.CreateScope())
 
     await context.Database.MigrateAsync();
 }
+
+app.MapAuthEndpoints();
+app.MapUserEndpoints();
 
 app.Run();
