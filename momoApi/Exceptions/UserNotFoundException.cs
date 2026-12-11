@@ -2,7 +2,7 @@
 
 public class UserNotFoundException : Exception
 {
-    public UserNotFoundException(long id) : base($"User with ID {id} was not found.")
+    public UserNotFoundException() : base($"User was not found.")
     {
     }
 

@@ -4,9 +4,8 @@ namespace momoApi.Repository;
 
 public interface ITransactionRepository
 {
-    IEnumerable<TransactionModel> GetAll();
-    TransactionModel GetById(long id);
-    void AddTransactions (List<TransactionModel> transaction);
-    void Update (TransactionModel transaction);
-    void Delete (TransactionModel transaction); 
+    Task<IEnumerable<TransactionModel>> GetAll();
+    Task<TransactionModel> GetById(long id);
+    Task AddTransactions (List<TransactionModel> transaction);
+    Task Delete (long id); 
 }

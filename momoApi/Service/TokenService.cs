@@ -6,7 +6,7 @@ using momoApi.Model;
 
 namespace momoApi.Service;
 
-public class TokenService
+public class TokenService : ITokenService
 {
     public string GenerateJwtToken(UserModel  user)
     {
@@ -19,12 +19,12 @@ public class TokenService
         {
             Subject = new System.Security.Claims.ClaimsIdentity(new Claim[]
             {
-                new Claim(ClaimTypes.NameIdentifier, user.Name),
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
                 new Claim(ClaimTypes.Name, user.Name),
                 new Claim(ClaimTypes.Email, user.Email),
                 new Claim(ClaimTypes.Role, user.UserRole.ToString())
             }),
-            Expires = DateTime.UtcNow.AddHours(4),
+            Expires = DateTime.UtcNow.AddHours(2),
             Issuer = "MomoApi",
             SigningCredentials = new SigningCredentials(
                 new SymmetricSecurityKey(secret), SecurityAlgorithms.HmacSha256Signature)

@@ -21,10 +21,16 @@ public class UserRepository : IUserRepository
 
     public async Task<UserModel> GetById(long id) =>  
         await _context.Users.Include(b => b.BankAccount).FirstOrDefaultAsync(b =>  b.Id == id)
-        ?? throw new UserNotFoundException(id);
+        ?? throw new UserNotFoundException();
 
+    public async Task<UserModel> GetByEmail(string email) =>
+        await _context.Users.Include(b => b.BankAccount).FirstOrDefaultAsync(b =>  b.Email == email)
+            ?? throw new UserNotFoundException();
+    
     public async Task Add(UserModel user)
     {
+        var hashPassword = BCrypt.Net.BCrypt.HashPassword(user.Password);
+        user.Password = hashPassword;
         _context.Users.Add(user);
         await _context.SaveChangesAsync();
     }
@@ -35,7 +41,7 @@ public class UserRepository : IUserRepository
        
        userModel.Name = dto.Name ?? userModel.Name;
        userModel.Email = dto.Email ?? userModel.Email;
-       userModel.Password = dto.Password ?? userModel.Password;
+       userModel.Password =  BCrypt.Net.BCrypt.HashPassword(dto.Password) ?? userModel.Password;
        userModel.UserRole = dto.UserRole ?? userModel.UserRole;
        
        await _context.SaveChangesAsync();
@@ -46,7 +52,7 @@ public class UserRepository : IUserRepository
         UserModel userModel = await GetById(id);
         userModel.Name = dto.Name ?? userModel.Name;
         userModel.Email = dto.Email ?? userModel.Email;
-        userModel.Password = dto.Password ?? userModel.Password;
+        userModel.Password =  BCrypt.Net.BCrypt.HashPassword(dto.Password) ?? userModel.Password;
 
         await _context.SaveChangesAsync();
     }

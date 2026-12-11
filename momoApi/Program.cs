@@ -61,6 +61,7 @@ builder.Services
 builder.Services.AddAuthorization();
 
 #endregion
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
