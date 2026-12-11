@@ -26,6 +26,7 @@ public class TokenService : ITokenService
             }),
             Expires = DateTime.UtcNow.AddHours(2),
             Issuer = "MomoApi",
+            Audience = "MomoApi",
             SigningCredentials = new SigningCredentials(
                 new SymmetricSecurityKey(secret), SecurityAlgorithms.HmacSha256Signature)
         };
