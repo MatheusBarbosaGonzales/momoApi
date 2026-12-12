@@ -47,6 +47,7 @@ builder.Services.AddAutoMapper(c =>
     c.AllowNullDestinationValues = true;
 
     c.CreateMap<CreateUserDto, UserModel>();
+    c.CreateMap<CreateUserByAdminDto, UserViewDto>();
     c.CreateMap<UserModel, UserViewDto>();
 
 });

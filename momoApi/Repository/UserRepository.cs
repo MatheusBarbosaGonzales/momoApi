@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using momoApi.Data;
 using momoApi.Dto;
 using momoApi.Exceptions;
@@ -10,9 +11,11 @@ public class UserRepository : IUserRepository
 {
     private readonly DatabaseContext _context;
 
-    public UserRepository(DatabaseContext context)
+    private  readonly IMapper _mapper;
+    public UserRepository(DatabaseContext context, IMapper mapper)
     {
         _context = context;
+        _mapper = mapper;
     }
     
     public async Task<IEnumerable<UserModel>> GetAll() => 
@@ -26,14 +29,25 @@ public class UserRepository : IUserRepository
     public async Task<UserModel> GetByEmail(string email) =>
         await _context.Users.Include(b => b.BankAccount).FirstOrDefaultAsync(b =>  b.Email == email)
             ?? throw new UserNotFoundException();
-    
-    public async Task Add(UserModel user)
+
+
+    public async Task AddByAdmin(UserModel user)
     {
         var hashPassword = BCrypt.Net.BCrypt.HashPassword(user.Password);
         user.Password = hashPassword;
         _context.Users.Add(user);
         await _context.SaveChangesAsync();
     }
+    
+    public async Task AddByUser(UserModel user)
+    {
+        user.UserRole = UserRole.USER;
+        var hashPassword = BCrypt.Net.BCrypt.HashPassword(user.Password);
+        user.Password = hashPassword;
+        _context.Users.Add(user);
+        await _context.SaveChangesAsync();
+    }
+    
 
     public async Task UpdateByAdmin(long id, UserUpdateAdminDto dto)
     {
