@@ -9,10 +9,12 @@ public static class UserEndpoints
     {
         var group = app.MapGroup("/user").WithTags("users");
 
-        group.MapPost("", async (CreateUserDto dto, IUserService userService) =>
+        group.MapPost("", async (CreateUserByAdminDto dto, IUserService userService) =>
         {
-            await userService.CreateUser(dto);           
-            return Results.Created();
-        }).RequireAuthorization();
+            var user = await userService.CreateUserAdmin(dto);
+            return Results.Created(string.Empty, user);
+        }).RequireAuthorization(policy => policy.RequireRole("ADMIN"));
+
+        group.MapGet("", async (IUserService userService) => Results.Ok( await userService.GetAll())).RequireAuthorization(policy => policy.RequireRole("ADMIN"));
     }
 }

@@ -1,6 +1,6 @@
 ﻿namespace momoApi.Service;
 
-public class IBankAccountService
+public interface IBankAccountService
 {
     
 }

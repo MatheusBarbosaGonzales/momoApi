@@ -15,10 +15,27 @@ public class UserService: IUserService
         _userRepository = userRepository;
         _mapper = mapper;
     }
+    public async Task<UserViewDto> CreateUserAdmin(CreateUserByAdminDto createUserDto)
+    {
+        var user = _mapper.Map<UserModel>(createUserDto);
+        await _userRepository.AddByAdmin(user);
+        return _mapper.Map<UserViewDto>(user);
+    }
     public async Task<UserViewDto> CreateUser(CreateUserDto createUserDto)
     {
         var user = _mapper.Map<UserModel>(createUserDto);
-        await _userRepository.Add(user);
+        await _userRepository.AddByUser(user);
         return _mapper.Map<UserViewDto>(user);
+    }
+
+    public Task<UserViewDto> GetUserById(int id)
+    {
+        throw new NotImplementedException();
+    }
+
+    public async Task<IEnumerable<UserViewDto>> GetAll()
+    {
+        var list = await _userRepository.GetAll();
+        return _mapper.Map<IEnumerable<UserViewDto>>(list);
     }
 }
