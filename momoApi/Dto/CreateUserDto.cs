@@ -13,6 +13,4 @@ public class CreateUserDto
     [Required]
     [StringLength(20, MinimumLength = 6)]
     public string Password { get; set; }
-    [Required]
-    public UserRole UserRole { get; set; }
 }
